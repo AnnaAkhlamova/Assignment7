@@ -1,0 +1,114 @@
+---
+title: "Assignment7"
+subtitle: "Maps exploration"
+author: "Anna Akhlamova"
+format: html
+editor: visual
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(pacman)
+
+p_load(
+  tidyverse,
+  ggplot2,
+  sf,
+  dplyr,
+  geogrid
+)
+```
+
+```{r}
+#| include: false
+ukr <- st_read("ukr_admbnd_sspe_20250131_ab_shp/ukr_admbnda_adm1_sspe_20240416.shp")
+regional_accounts <-  read_csv("regional_accounts.csv")
+```
+
+
+
+## Gross regional product
+
+For everyone who don't know: Gross regional product - total value of everything produced in a region, reflecting the region’s overall economic activity and performance.
+
+```{r}
+#| code-fold: true
+regional_sum <- regional_accounts |> 
+  filter(Indicator == "Gross regional product") |> 
+  group_by(Region) |> 
+  summarise(value = sum(`2021`, na.rm = TRUE))
+
+ukr <- ukr |> 
+  mutate(oblast_name = toupper(ADM1_EN))
+
+regional_sum <- regional_sum |> 
+  mutate(oblast_name = toupper(Region))
+ukr_map <- ukr |> 
+  left_join(regional_sum, by = "oblast_name")
+
+```
+
+In this graph we can clearly see that gross regional product in Kyiv dominate over all country with GRP over 1250000. Quite big GRP is in Dnipropetrovska oblast the reason behind it is manufactures there.
+
+```{r}
+#| code-fold: true
+ggplot(ukr_map) +
+  geom_sf(aes(fill = value)) +
+  scale_fill_gradientn(
+    colours = c("#d8f3dc", "#52b788", "#1b4332"),
+    na.value = "grey90"
+  ) +
+  geom_sf_text(aes(label = ADM1_UA), size = 2.0, color = "black") +
+  theme_void() +
+  labs(
+    title = "Gross Regional Product by Oblast, 2021",
+    fill = "GRP",
+    caption = "Data from: stat.gov.ua"
+  )
+
+```
+
+## Disposable income per capita
+
+Disposable income per capita is the average amount of money each person has left to spend or save after paying taxes.
+
+```{r}
+#| code-fold: true
+#| warning: false
+ukr_hex <- calculate_grid(shape = ukr, grid_type = "hexagonal", seed = 42)
+ukr_hex_map <- assign_polygons(ukr, ukr_hex)
+
+income_sum <- regional_accounts |>
+  filter(Indicator == "Disposable income per capita") |>
+  group_by(Region) |>
+  summarise(value = mean(`2021`, na.rm = TRUE)) |>
+  mutate(oblast_name = toupper(Region))
+
+ukr_hex_data <- ukr_hex_map |>
+  left_join(income_sum, by = "oblast_name")
+
+```
+
+One more time Kyiv has the biggest amount of disposable income per capita over 200000 UAH.
+```{r}
+#| code-fold: true
+
+ggplot(ukr_hex_data) +
+  geom_sf(aes(fill = value), color = "white", size = 0.2) +
+  geom_sf_text(aes(label = ADM1_UA), size = 2, color = "black") +
+  scale_fill_gradientn(
+    colours = c("#d8f3dc", "#52b788", "#1b4332"),
+    name = "Income (UAH)",
+    na.value = "grey80"
+  ) +
+  theme_void() +
+  labs(
+    title = "Disposable Income per Capita (2021)",
+    subtitle = "Each hexagon represents a Ukrainian oblast",
+    caption = "Data from: stat.gov.ua"
+  )
+
+```
+

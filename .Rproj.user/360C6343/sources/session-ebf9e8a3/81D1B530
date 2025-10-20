@@ -1,0 +1,31 @@
+{
+    "id": "81D1B530",
+    "path": "~/Anna Akhlamova/RAssignments/Assignment4/task4.qmd",
+    "project_path": null,
+    "type": "quarto_markdown",
+    "hash": "1792350868",
+    "contents": "",
+    "dirty": false,
+    "created": 1760882539868.0,
+    "source_on_save": false,
+    "relative_order": 2,
+    "properties": {
+        "rmdVisualMode": "false",
+        "rmdVisualWrapConfigured": "true",
+        "source_window_id": "",
+        "Source": "Source",
+        "docOutlineVisible": "1",
+        "rmdVisualCollapsedChunks": "",
+        "rmdVisualModeLocation": "224:157.86666870117188",
+        "cursorPosition": "240,22",
+        "scrollLine": "225"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1760959280,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1760959280754,
+    "read_only": false,
+    "read_only_alternatives": []
+}
